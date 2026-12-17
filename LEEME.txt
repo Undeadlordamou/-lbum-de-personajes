@@ -1,0 +1,33 @@
+ALBUM DE PERSONAJES - COMPILACION AUTOMATICA EN GITHUB
+======================================================
+
+Este proyecto ya incluye un flujo de GitHub Actions para compilar la aplicacion
+en una maquina Windows de GitHub y dejar el resultado listo para descargar.
+
+PASOS:
+1. Entra en https://github.com/new e inicia sesion.
+2. Crea un repositorio nuevo llamado AlbumPersonajesEXE.
+   Puedes dejarlo Public o Private. No necesitas agregar README, .gitignore ni licencia.
+3. En el repositorio, entra en Add file > Upload files.
+4. Descomprime este ZIP en tu PC.
+5. Sube TODO el contenido de la carpeta AlbumPersonajesEXE, incluida la carpeta oculta
+   .github (dentro esta la configuracion que activa la compilacion).
+   Asegurate de que AlbumPersonajesEXE.csproj quede en la raiz del repositorio.
+6. Pulsa Commit changes.
+7. Abre la pestaña Actions del repositorio.
+8. Entra en "Compilar Album de Personajes para Windows" y espera a que termine en verde.
+9. Abre la ejecucion terminada y descarga el artefacto:
+   AlbumPersonajes-Windows-x64
+
+El ZIP descargado contiene el EXE y los archivos necesarios para ejecutarlo.
+Extrae el ZIP y abre AlbumPersonajesEXE.exe.
+
+NOTAS:
+- La compilacion se hace en los servidores Windows de GitHub; no hace falta instalar
+  Visual Studio ni .NET SDK en tu ASUS para compilar.
+- La compilacion en la nube necesita internet.
+- El programa compilado funciona sin internet para usar el album.
+- En el PC donde se ejecute debe estar instalado Microsoft Edge WebView2 Runtime.
+- No subas datos privados al repositorio. El proyecto base no contiene tus albumes,
+  personajes ni imagenes que agregues al usar la aplicacion.
+- El HTML se sirve desde el propio programa, no desde una web externa.

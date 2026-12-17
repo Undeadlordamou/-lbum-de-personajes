@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Álbum de Personajes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#2b2118;--paper:#f6efe2;--paper2:#ebdfc8;--accent:#b4472f;--line:#d8c9aa}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:#3b2a1e;min-height:100vh}
+button{font:inherit;cursor:pointer}
+#top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 20px;background:#2a1c12;color:#f6efe2;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.brand{font-size:20px;font-weight:700;cursor:pointer;letter-spacing:.3px}
+.storage{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.chip{background:#4a3626;padding:4px 10px;border-radius:99px}
+.chip.ok{background:#2f5a3d}
+#app{max-width:1100px;margin:22px auto;padding:0 16px 60px}
+.page{background:var(--paper);background-image:repeating-linear-gradient(0deg,transparent 0 31px,rgba(150,120,70,.08) 31px 32px);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);padding:22px;min-height:60vh}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:8px}
+.btn:hover{background:#f3ead8}
+.btn.small{padding:4px 10px;font-size:12px;background:#f6efe2}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.danger{color:#a21d1d;border-color:#d9a1a1}
+.btn.warn{background:#e8b04a;border-color:#e8b04a}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.bar h2{margin:0;flex:1;min-width:160px;font-size:26px;color:var(--accent)}
+.bar input[type=search]{padding:8px 12px;border:1px solid var(--line);border-radius:8px;min-width:160px}
+/* biblioteca */
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:26px}
+.book{all:unset;cursor:pointer;display:block;aspect-ratio:3/4;border-radius:6px 14px 14px 6px;background:var(--c);color:#fff;padding:18px 16px 16px 26px;position:relative;box-shadow:6px 8px 16px rgba(0,0,0,.4);transition:transform .2s;overflow:hidden}
+.book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:rgba(0,0,0,.25)}
+.book::after{content:"";position:absolute;inset:12px 12px 12px 22px;border:2px solid rgba(255,255,255,.35);border-radius:4px;pointer-events:none}
+.book:hover{transform:translateY(-6px) rotate(-1deg)}
+.book b{display:block;font-size:19px;line-height:1.2;position:relative;z-index:1;margin-top:20px;font-family:Georgia,serif}
+.book small{position:absolute;bottom:26px;left:30px;opacity:.85;z-index:1}
+.book.new{background:transparent;color:#8a7351;border:3px dashed #c5b28d;box-shadow:none;display:flex;align-items:center;justify-content:center;font-size:16px;text-align:center}
+.book.new::before,.book.new::after{display:none}
+.empty{text-align:center;padding:50px 10px;color:#7a6850}
+/* cromos */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:30px 22px;padding:6px}
+.sticker{all:unset;cursor:pointer;display:block;transform:rotate(var(--r,0deg));transition:transform .18s}
+.sticker:hover{transform:rotate(0) translateY(-6px) scale(1.05);z-index:2;position:relative}
+.sticker-art{position:relative;aspect-ratio:3/4;background:#fff;border:6px solid #fff;border-radius:8px;box-shadow:0 3px 9px rgba(0,0,0,.4),0 0 0 1px rgba(0,0,0,.1);overflow:hidden}
+.sticker-art img{width:100%;height:100%;object-fit:cover;display:block}
+.noimg{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:54px;color:#fff;background:linear-gradient(135deg,var(--accent),#2a1c12);font-family:Georgia,serif}
+.num{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:2px 7px;border-radius:99px;z-index:2}
+.sname{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 7px;color:#fff;font-weight:700;text-align:center;font-size:14px;background:linear-gradient(transparent,rgba(0,0,0,.85));z-index:1;text-shadow:0 1px 2px #000}
+.shine{position:absolute;inset:0;z-index:3;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 48%,rgba(255,220,160,.35) 52%,transparent 70%);background-size:250% 100%;background-position:130% 0;transition:background-position .6s;pointer-events:none}
+.sticker:hover .shine{background-position:-30% 0}
+.slot{all:unset;display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:3/4;border:3px dashed #c5b28d;border-radius:10px;color:#a8946c;font-size:13px;text-align:center;gap:4px;box-sizing:border-box}
+.slot b{font-size:30px}
+button.slot{cursor:pointer;color:var(--accent);border-color:var(--accent);background:rgba(255,255,255,.4)}
+button.slot:hover{background:rgba(255,255,255,.85)}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(20,10,5,.65);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20;overflow:auto}
+.modal{background:var(--paper);border-radius:14px;padding:22px;width:100%;max-width:460px;max-height:94vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modal.wide{max-width:780px}
+.modal h3{margin:0 0 12px;color:var(--accent)}
+.modal label{display:block;font-size:13px;font-weight:600;margin:10px 0 0;color:#6b5a42}
+.modal input:not([type=file]),.modal textarea,.modal select{display:block;width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+.actions{display:flex;gap:8px;margin-top:18px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.swatches{display:flex;gap:8px;margin-top:6px}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid transparent;outline:1px solid #0003}
+.sw.on{border-color:#fff;outline:3px solid var(--ink)}
+.sheet{display:grid;grid-template-columns:240px 1fr;gap:22px}
+@media(max-width:640px){.sheet{grid-template-columns:1fr}}
+.sheet-img{aspect-ratio:3/4;border:6px solid #fff;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.35);overflow:hidden;position:relative;background:#fff;align-self:start}
+.sheet-img img{width:100%;height:100%;object-fit:cover}
+.imgbtn{position:absolute;bottom:8px;left:8px;right:8px;text-align:center;background:#fff!important;margin:0!important;cursor:pointer;z-index:2}
+.sheet-body h2{margin:0 0 10px;font-family:Georgia,serif;font-size:28px}
+.fl{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:#8a7351;font-weight:700}
+.fx{white-space:pre-wrap;margin:2px 0 12px;padding-bottom:8px;border-bottom:1px dotted var(--line)}
+.fx.vacio{color:#b5a68a}
+.frow{display:flex;gap:6px;align-items:center;margin-top:8px}
+.frow input{flex:1;margin:0!important}
+.frow select{width:130px!important;margin:0!important}
+.frow button{padding:4px 8px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#2a1c12;color:#fff;padding:10px 18px;border-radius:99px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<main id="app"></main>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ============ utilidades ============ */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'sin-nombre';
+const rid = () => Math.random().toString(36).slice(2, 6);
+const HAS_FS = typeof window.showDirectoryPicker === 'function';
+const COLORS = ['#b4472f', '#2f6db4', '#2f8a5b', '#8a4fb4', '#c58a1b', '#4a4a4a', '#b42f7a'];
+const DEFAULT_FIELDS = [
+  { id: 'edad', label: 'Edad', type: 'text' },
+  { id: 'raza', label: 'Raza / especie', type: 'text' },
+  { id: 'aficion', label: 'Afición', type: 'text' },
+  { id: 'ocupacion', label: 'Ocupación', type: 'text' },
+  { id: 'personalidad', label: 'Personalidad', type: 'long' },
+  { id: 'aspecto', label: 'Aspecto físico', type: 'long' },
+  { id: 'historia', label: 'Historia', type: 'long' },
+  { id: 'notas', label: 'Notas', type: 'long' }
+];
+let toastT;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600);
+}
+async function prepImage(file, max = 800) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * k), h = Math.round(bmp.height * k);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d');
+  const png = file.type === 'image/png';
+  if (!png) { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); }
+  ctx.drawImage(bmp, 0, 0, w, h);
+  return new Promise(r => cv.toBlob(r, png ? 'image/png' : 'image/jpeg', 0.9));
+}
+const blobToDataURL = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = rej; f.readAsDataURL(b); });
+
+/* ============ guardado en carpeta (File System Access) ============ */
+const idb = {
+  open() { return new Promise((res, rej) => { const r = indexedDB.open('album-personajes', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async get(k) { const db = await this.open(); return new Promise((res, rej) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+  async set(k, v) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+};
+const getDir = (p, n, create) => p.getDirectoryHandle(n, { create: !!create });
+async function exists(dir, name) { try { await dir.getDirectoryHandle(name); return true; } catch { return false; } }
+async function uniqueDirName(dir, base) { let n = base, i = 2; while (await exists(dir, n)) n = base + '-' + i++; return n; }
+async function readJSON(dir, name) { try { const fh = await dir.getFileHandle(name); return JSON.parse(await (await fh.getFile()).text()); } catch { return null; } }
+async function writeJSON(dir, name, obj) { const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(JSON.stringify(obj, null, 2)); await w.close(); }
+async function writeBlob(dir, name, blob) { const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(blob); await w.close(); }
+const urlCache = new Map();
+
+const FSStore = {
+  root: null,
+  async listAlbums() {
+    const out = [];
+    for await (const [name, h] of this.root.entries()) {
+      if (h.kind !== 'directory') continue;
+      const meta = await readJSON(h, 'album.json'); if (!meta) continue;
+      let count = 0;
+      try { const pd = await getDir(h, 'personajes'); for await (const [n] of pd.entries()) if (n.endsWith('.json')) count++; } catch {}
+      out.push({ ...meta, id: name, count });
+    }
+    return out.sort((a, b) => (a.created || 0) - (b.created || 0));
+  },
+  async saveAlbum(a) {
+    if (!a.id) { a.id = await uniqueDirName(this.root, slug(a.name)); a.created = Date.now(); }
+    const d = await getDir(this.root, a.id, true);
+    const { id, count, ...meta } = a;
+    await writeJSON(d, 'album.json', meta);
+    return a;
+  },
+  async deleteAlbum(id) { await this.root.removeEntry(id, { recursive: true }); },
+  async listChars(aid) {
+    const d = await getDir(this.root, aid); const pd = await getDir(d, 'personajes', true);
+    const out = [];
+    for await (const [n, h] of pd.entries()) {
+      if (h.kind === 'file' && n.endsWith('.json')) { const c = await readJSON(pd, n); if (c) { c.id = c.id || n.slice(0, -5); out.push(c); } }
+    }
+    return out.sort((a, b) => (a.created || 0) - (b.created || 0));
+  },
+  async saveChar(aid, c, blob) {
+    const d = await getDir(this.root, aid); const pd = await getDir(d, 'personajes', true);
+    if (!c.id) { c.id = slug(c.name) + '-' + rid(); c.created = Date.now(); }
+    if (blob) {
+      const idir = await getDir(d, 'imagenes', true);
+      const fn = c.id + (blob.type === 'image/png' ? '.png' : '.jpg');
+      if (c.image && c.image !== fn) { try { await idir.removeEntry(c.image); } catch {} }
+      await writeBlob(idir, fn, blob); c.image = fn;
+      const k = aid + '/' + fn; if (urlCache.has(k)) { URL.revokeObjectURL(urlCache.get(k)); urlCache.delete(k); }
+    }
+    await writeJSON(pd, c.id + '.json', c);
+    return c;
+  },
+  async deleteChar(aid, c) {
+    const d = await getDir(this.root, aid); const pd = await getDir(d, 'personajes', true);
+    try { await pd.removeEntry(c.id + '.json'); } catch {}
+    if (c.image) { try { await (await getDir(d, 'imagenes')).removeEntry(c.image); } catch {} }
+  },
+  async imgUrl(aid, c) {
+    if (!c.image) return null;
+    const k = aid + '/' + c.image; if (urlCache.has(k)) return urlCache.get(k);
+    try {
+      const d = await getDir(this.root, aid); const idir = await getDir(d, 'imagenes');
+      const f = await (await idir.getFileHandle(c.image)).getFile();
+      const u = URL.createObjectURL(f); urlCache.set(k, u); return u;
+    } catch { return null; }
+  }
+};
+
+/* ============ guardado en el navegador (alternativa) ============ */
+const LocalStore = {
+  KEY: 'album-personajes-db',
+  load() { try { return JSON.parse(localStorage.getItem(this.KEY)) || { albums: {} }; } catch { return { albums: {} }; } },
+  save(db) { try { localStorage.setItem(this.KEY, JSON.stringify(db)); } catch { toast('No hay espacio en el navegador. Guarda en una carpeta.'); throw new Error('quota'); } },
+  async listAlbums() { const db = this.load(); return Object.entries(db.albums).map(([id, a]) => ({ ...a.meta, id, count: Object.keys(a.chars).length })).sort((a, b) => (a.created || 0) - (b.created || 0)); },
+  async saveAlbum(a) {
+    const db = this.load();
+    if (!a.id) { a.id = slug(a.name) + '-' + rid(); a.created = Date.now(); }
+    const { id, count, ...meta } = a;
+    const cur = db.albums[id] || { meta: {}, chars: {} }; cur.meta = meta; db.albums[id] = cur; this.save(db); return a;
+  },
+  async deleteAlbum(id) { const db = this.load(); delete db.albums[id]; this.save(db); },
+  async listChars(aid) { const db = this.load(); return Object.values((db.albums[aid] || { chars: {} }).chars).sort((a, b) => (a.created || 0) - (b.created || 0)); },
+  async saveChar(aid, c, blob) {
+    const db = this.load();
+    if (!c.id) { c.id = slug(c.name) + '-' + rid(); c.created = Date.now(); }
+    if (blob) { c.imageData = await blobToDataURL(blob); c.image = 'data'; }
+    db.albums[aid].chars[c.id] = c; this.save(db); return c;
+  },
+  async deleteChar(aid, c) { const db = this.load(); delete db.albums[aid].chars[c.id]; this.save(db); },
+  async imgUrl(aid, c) { return c.imageData || null; }
+};
+
+/* ============ estado y arranque ============ */
+let store = LocalStore, pendingHandle = null;
+const state = { view: 'library', album: null, albums: [], chars: [], q: '' };
+
+async function init() {
+  if (HAS_FS) {
+    try {
+      const h = await idb.get('root');
+      if (h) {
+        const p = await h.queryPermission({ mode: 'readwrite' });
+        if (p === 'granted') { FSStore.root = h; store = FSStore; } else pendingHandle = h;
+      }
+    } catch {}
+  }
+  await goLibrary();
+}
+async function goLibrary() {
+  state.view = 'library'; state.album = null;
+  state.albums = pendingHandle ? [] : await store.listAlbums();
+  render();
+}
+async function openAlbum(id) {
+  state.album = state.albums.find(a => a.id === id); state.q = '';
+  state.chars = await store.listChars(id); state.view = 'album'; render();
+}
+async function reloadAlbum() { state.chars = await store.listChars(state.album.id); renderAlbum(); }
+
+/* ============ pintar ============ */
+function render() { renderHeader(); state.view === 'library' ? renderLibrary() : renderAlbum(); window.scrollTo(0, 0); }
+
+function renderHeader() {
+  let s;
+  if (store === FSStore) s = `<span class="chip ok">📁 ${esc(FSStore.root.name)}</span><button class="btn small" data-act="pick-folder">Cambiar carpeta</button>`;
+  else if (pendingHandle) s = `<button class="btn small warn" data-act="reconnect">🔓 Reconectar carpeta “${esc(pendingHandle.name)}”</button>`;
+  else s = `<span class="chip">💾 Guardado en este navegador</span>` +
+    (HAS_FS ? `<button class="btn small" data-act="pick-folder">Guardar en una carpeta…</button>` : `<span class="chip">Usa Chrome o Edge para guardar en carpetas</span>`) +
+    `<button class="btn small" data-act="export-local">Exportar copia</button><button class="btn small" data-act="import-local">Importar</button>`;
+  $('#top').innerHTML = `<div class="brand" data-act="home">📖 Álbum de Personajes</div><div class="storage">${s}</div>`;
+}
+
+function renderLibrary() {
+  const app = $('#app'); app.style.setProperty('--accent', '#b4472f');
+  if (pendingHandle) {
+    app.innerHTML = `<div class="page"><div class="empty"><h2>Tu carpeta está lista</h2><p>El navegador necesita que vuelvas a darle permiso para leerla.</p><button class="btn primary" data-act="reconnect">Reconectar “${esc(pendingHandle.name)}”</button></div></div>`;
+    return;
+  }
+  const books = state.albums.map(a => `<button class="book" data-act="open-album" data-id="${esc(a.id)}" style="--c:${esc(a.color || COLORS[0])}"><b>${esc(a.name)}</b><small>${a.count} personaje${a.count === 1 ? '' : 's'}</small></button>`).join('');
+  app.innerHTML = `<div class="page"><div class="bar"><h2>Mis historias</h2></div>
+    <div class="shelf">${books}<button class="book new" data-act="new-album">＋<br>Nuevo álbum<br>(una historia)</button></div>
+    ${state.albums.length ? '' : '<div class="empty">Aún no tienes álbumes. Crea uno para tu primera historia.</div>'}</div>`;
+}
+
+function renderAlbum() {
+  const a = state.album, app = $('#app'); app.style.setProperty('--accent', a.color || COLORS[0]);
+  const q = state.q.trim().toLowerCase();
+  const list = state.chars.map((c, i) => ({ c, n: i + 1 })).filter(({ c }) => !q || (c.name + ' ' + Object.values(c.values || {}).join(' ')).toLowerCase().includes(q));
+  const stickers = list.map(({ c, n }) => `<button class="sticker" data-act="open-char" data-id="${esc(c.id)}" style="--r:${(((n * 37) % 7) - 3) * 0.6}deg">
+      <div class="sticker-art"><span class="num">Nº ${String(n).padStart(3, '0')}</span><span data-img="${esc(c.id)}"><div class="noimg">${esc((c.name || '?')[0].toUpperCase())}</div></span><div class="sname">${esc(c.name)}</div><div class="shine"></div></div></button>`).join('');
+  const ghosts = q ? '' : Array.from({ length: Math.max(0, 5 - state.chars.length) }, (_, i) => `<div class="slot">Nº ${String(state.chars.length + i + 2).padStart(3, '0')}</div>`).join('');
+  app.innerHTML = `<div class="page"><div class="bar">
+      <button class="btn" data-act="home">← Mis historias</button><h2>${esc(a.name)}</h2>
+      <input type="search" id="q" placeholder="Buscar personaje…" value="${esc(state.q)}">
+      <button class="btn" data-act="edit-template">📝 Plantilla</button><button class="btn" data-act="edit-album">⚙️</button></div>
+    <div class="grid">${stickers}<button class="slot" data-act="new-char"><b>＋</b>Nuevo personaje<br>Nº ${String(state.chars.length + 1).padStart(3, '0')}</button>${ghosts}</div></div>`;
+  $('#q').oninput = e => { state.q = e.target.value; const pos = e.target.selectionStart; renderAlbum(); const i = $('#q'); i.focus(); i.setSelectionRange(pos, pos); };
+  list.forEach(({ c }) => store.imgUrl(a.id, c).then(u => {
+    if (!u) return; const el = app.querySelector(`[data-img="${CSS.escape(c.id)}"]`);
+    if (el) { el.style.display = 'contents'; el.innerHTML = `<img src="${u}" alt="">`; }
+  }));
+}
+
+/* ============ ventanas ============ */
+function openModal(html, cls = '') {
+  const ov = document.createElement('div'); ov.className = 'overlay';
+  ov.innerHTML = `<div class="modal ${cls}">${html}</div>`;
+  let down = false;
+  ov.addEventListener('mousedown', e => down = e.target === ov);
+  ov.addEventListener('click', e => { if (down && e.target === ov) closeModal(ov); });
+  ov.close = () => closeModal(ov);
+  document.body.appendChild(ov); return ov;
+}
+function closeModal(ov) { (ov || [...document.querySelectorAll('.overlay')].pop())?.remove(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+function albumModal(a) {
+  const isNew = !a; a = a || { name: '', color: COLORS[0] }; let color = a.color || COLORS[0];
+  const m = openModal(`<h3>${isNew ? 'Nuevo álbum' : 'Editar álbum'}</h3>
+    <label>Nombre de la historia<input id="an" value="${esc(a.name)}" placeholder="Ej. Las crónicas de Eldara"></label>
+    <label>Color de la portada</label><div class="swatches">${COLORS.map(c => `<button type="button" class="sw ${c === color ? 'on' : ''}" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
+    <div class="actions">${isNew ? '' : '<button class="btn danger" id="adel">Eliminar álbum</button>'}<span class="sp"></span><button class="btn" id="acancel">Cancelar</button><button class="btn primary" id="aok">Guardar</button></div>`);
+  m.querySelectorAll('.sw').forEach(b => b.onclick = () => { color = b.dataset.c; m.querySelectorAll('.sw').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#acancel', m).onclick = () => m.close();
+  $('#an', m).focus();
+  $('#aok', m).onclick = async () => {
+    const name = $('#an', m).value.trim(); if (!name) return toast('Escribe un nombre');
+    try {
+      if (isNew) { const na = await store.saveAlbum({ name, color, fields: structuredClone(DEFAULT_FIELDS) }); m.close(); state.albums = await store.listAlbums(); await openAlbum(na.id); }
+      else { Object.assign(a, { name, color }); await store.saveAlbum(a); m.close(); renderHeader(); renderAlbum(); }
+    } catch (e) { console.error(e); toast('No se pudo guardar'); }
+  };
+  if (!isNew) $('#adel', m).onclick = async () => {
+    if (!confirm(`¿Eliminar “${a.name}” con todos sus personajes? No se puede deshacer.`)) return;
+    try { await store.deleteAlbum(a.id); m.close(); await goLibrary(); } catch (e) { console.error(e); toast('No se pudo eliminar'); }
+  };
+}
+
+function templateModal() {
+  const a = state.album; let fields = structuredClone(a.fields || DEFAULT_FIELDS);
+  const m = openModal('', '');
+  function draw() {
+    m.firstChild.innerHTML = `<h3>Plantilla de ficha</h3><p style="margin:0;font-size:13px;color:#6b5a42">Las celdas de cada personaje de “${esc(a.name)}”. El nombre siempre está.</p>
+      ${fields.map((f, i) => `<div class="frow" data-i="${i}"><input value="${esc(f.label)}" data-k="label" placeholder="Nombre de la celda"><select data-k="type"><option value="text" ${f.type === 'text' ? 'selected' : ''}>Texto corto</option><option value="long" ${f.type === 'long' ? 'selected' : ''}>Texto largo</option></select><button class="btn" data-m="up">↑</button><button class="btn" data-m="down">↓</button><button class="btn danger" data-m="del">✕</button></div>`).join('')}
+      <div class="actions"><button class="btn" id="tadd">＋ Añadir celda</button><span class="sp"></span><button class="btn" id="tc">Cancelar</button><button class="btn primary" id="tok">Guardar</button></div>`;
+    m.querySelectorAll('.frow').forEach(r => {
+      const i = +r.dataset.i;
+      r.querySelectorAll('[data-k]').forEach(el => el.oninput = () => fields[i][el.dataset.k] = el.value);
+      r.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+        const t = b.dataset.m;
+        if (t === 'del') fields.splice(i, 1);
+        else { const j = t === 'up' ? i - 1 : i + 1; if (j < 0 || j >= fields.length) return; [fields[i], fields[j]] = [fields[j], fields[i]]; }
+        draw();
+      });
+    });
+    $('#tadd', m).onclick = () => { fields.push({ id: 'f_' + rid() + rid(), label: '', type: 'text' }); draw(); m.querySelector('.frow:last-of-type input')?.focus(); };
+    $('#tc', m).onclick = () => m.close();
+    $('#tok', m).onclick = async () => {
+      fields = fields.filter(f => f.label.trim()); fields.forEach(f => f.label = f.label.trim());
+      a.fields = fields;
+      try { await store.saveAlbum(a); m.close(); renderAlbum(); toast('Plantilla guardada'); } catch (e) { console.error(e); toast('No se pudo guardar'); }
+    };
+  }
+  draw();
+}
+
+function sheet(c) {
+  const a = state.album; let ch = c ? structuredClone(c) : { name: '', values: {} };
+  let edit = !c, blob = null, tmpUrl = null;
+  const m = openModal('', 'wide');
+  const collect = () => {
+    const n = $('#f_name', m); if (!n) return; ch.name = n.value; ch.values = ch.values || {};
+    m.querySelectorAll('[data-f]').forEach(el => ch.values[el.dataset.f] = el.value);
+  };
+  async function draw() {
+    const url = tmpUrl || (ch.id ? await store.imgUrl(a.id, ch) : null);
+    const img = url ? `<img src="${url}" alt="">` : `<div class="noimg">${esc((ch.name || '?')[0].toUpperCase())}</div>`;
+    const body = edit
+      ? `<label>Nombre<input id="f_name" value="${esc(ch.name)}" placeholder="Nombre del personaje"></label>` +
+        (a.fields || []).map(f => `<label>${esc(f.label)}${f.type === 'long' ? `<textarea data-f="${f.id}" rows="3">${esc(ch.values[f.id])}</textarea>` : `<input data-f="${f.id}" value="${esc(ch.values[f.id])}">`}</label>`).join('')
+      : `<h2>${esc(ch.name)}</h2>` + (a.fields || []).map(f => { const v = ch.values[f.id]; return `<div class="fl">${esc(f.label)}</div><div class="fx ${v ? '' : 'vacio'}">${v ? esc(v) : '—'}</div>`; }).join('');
+    m.firstChild.innerHTML = `<div class="sheet"><div class="sheet-img">${img}${edit ? `<label class="btn small imgbtn">📷 ${url ? 'Cambiar' : 'Añadir'} imagen<input type="file" accept="image/*" hidden id="file"></label>` : ''}</div><div class="sheet-body">${body}</div></div>
+      <div class="actions">${edit ? `${ch.id ? '<button class="btn danger" id="sdel">Eliminar</button>' : ''}<span class="sp"></span><button class="btn" id="scancel">Cancelar</button><button class="btn primary" id="ssave">Guardar</button>` : `<button class="btn danger" id="sdel">Eliminar</button><span class="sp"></span><button class="btn" id="sclose">Cerrar</button><button class="btn primary" id="sedit">✏️ Editar</button>`}</div>`;
+    const file = $('#file', m);
+    if (file) file.onchange = async () => {
+      const f = file.files[0]; if (!f) return;
+      try { collect(); blob = await prepImage(f); if (tmpUrl) URL.revokeObjectURL(tmpUrl); tmpUrl = URL.createObjectURL(blob); draw(); } catch (e) { console.error(e); toast('No se pudo leer la imagen'); }
+    };
+    $('#sclose', m)?.addEventListener('click', () => m.close());
+    $('#sedit', m)?.addEventListener('click', () => { edit = true; draw(); });
+    $('#scancel', m)?.addEventListener('click', () => { if (!c) return m.close(); ch = structuredClone(c); blob = null; tmpUrl = null; edit = false; draw(); });
+    $('#sdel', m)?.addEventListener('click', async () => {
+      if (!confirm(`¿Eliminar a “${ch.name || 'este personaje'}”?`)) return;
+      try { await store.deleteChar(a.id, ch); m.close(); await reloadAlbum(); toast('Personaje eliminado'); } catch (e) { console.error(e); toast('No se pudo eliminar'); }
+    });
+    $('#ssave', m)?.addEventListener('click', async () => {
+      collect(); if (!ch.name.trim()) return toast('Ponle un nombre al personaje');
+      ch.name = ch.name.trim();
+      try {
+        ch = await store.saveChar(a.id, ch, blob); c = structuredClone(ch);
+        blob = null; tmpUrl = null; edit = false; await reloadAlbum(); draw(); toast('Guardado ✔');
+      } catch (e) { console.error(e); toast('No se pudo guardar'); }
+    });
+    if (edit) ($('#f_name', m))?.focus();
+  }
+  draw();
+}
+
+/* ============ acciones ============ */
+async function pickFolder() {
+  try {
+    const h = await showDirectoryPicker({ mode: 'readwrite' });
+    await idb.set('root', h); FSStore.root = h; store = FSStore; pendingHandle = null; await goLibrary();
+    toast('Carpeta conectada: ' + h.name);
+  } catch (e) { if (e.name !== 'AbortError') { console.error(e); toast('No se pudo abrir la carpeta'); } }
+}
+async function reconnect() {
+  try {
+    const p = await pendingHandle.requestPermission({ mode: 'readwrite' });
+    if (p === 'granted') { FSStore.root = pendingHandle; store = FSStore; pendingHandle = null; await goLibrary(); }
+  } catch (e) { console.error(e); toast('No se pudo reconectar'); }
+}
+function exportLocal() {
+  const blob = new Blob([JSON.stringify(LocalStore.load())], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'copia-album-personajes.json'; a.click();
+}
+function importLocal() {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
+  i.onchange = async () => {
+    try {
+      const data = JSON.parse(await i.files[0].text()); if (!data.albums) throw 0;
+      const db = LocalStore.load(); Object.assign(db.albums, data.albums); LocalStore.save(db); await goLibrary(); toast('Copia importada');
+    } catch { toast('Archivo no válido'); }
+  };
+  i.click();
+}
+
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-act]'); if (!t || t.closest('.overlay')) return;
+  const act = t.dataset.act, id = t.dataset.id;
+  try {
+    if (act === 'home') await goLibrary();
+    else if (act === 'open-album') await openAlbum(id);
+    else if (act === 'new-album') albumModal();
+    else if (act === 'edit-album') albumModal(state.album);
+    else if (act === 'edit-template') templateModal();
+    else if (act === 'new-char') sheet(null);
+    else if (act === 'open-char') sheet(state.chars.find(c => c.id === id));
+    else if (act === 'pick-folder') await pickFolder();
+    else if (act === 'reconnect') await reconnect();
+    else if (act === 'export-local') exportLocal();
+    else if (act === 'import-local') importLocal();
+  } catch (err) { console.error(err); toast('Algo salió mal: ' + err.message); }
+});
+
+init();
+</script>
+</body>
+</html>
