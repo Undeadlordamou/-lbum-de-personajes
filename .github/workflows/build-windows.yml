@@ -1,0 +1,32 @@
+
+name: Compilar Album de Personajes
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Instalar .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Compilar EXE
+        run: dotnet publish AlbumPersonajesEXE.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+
+      - name: Guardar EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: AlbumPersonajes-Windows-x64
+          path: bin/Release/net8.0-windows/win-x64/publish/
+          retention-days: 30
